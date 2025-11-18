@@ -1,0 +1,41 @@
+
+
+CREATE TABLE IF NOT EXISTS users (
+  nick VARCHAR(64) PRIMARY KEY,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS user_status (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  nick VARCHAR(64) NOT NULL,
+  status ENUM('online','away','busy') NOT NULL,
+  ts DATETIME NOT NULL,
+  INDEX (nick), INDEX (ts),
+  CONSTRAINT fk_user_status_user
+    FOREIGN KEY (nick) REFERENCES users(nick)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS messages (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  nick VARCHAR(64) NULL,             -- NULL allowed for ON DELETE SET NULL
+  room VARCHAR(64) NOT NULL,
+  text TEXT NOT NULL,
+  ts DATETIME NOT NULL,
+  INDEX (room), INDEX (ts), INDEX (nick),
+  CONSTRAINT fk_messages_user
+    FOREIGN KEY (nick) REFERENCES users(nick)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS file_transfers (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  nick VARCHAR(64) NULL,             -- NULL allowed for ON DELETE SET NULL
+  filename VARCHAR(255) NOT NULL,
+  size_bytes BIGINT NOT NULL,
+  ts DATETIME NOT NULL,
+  INDEX (nick), INDEX (ts),
+  CONSTRAINT fk_file_user
+    FOREIGN KEY (nick) REFERENCES users(nick)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
